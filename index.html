@@ -3098,7 +3098,7 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
       <div class="hire-ask" id="hireAsk">
         <img class="hire-art" src="img/robin-hello.webp" alt="Robin waving hello" width="392" height="354" decoding="async" fetchpriority="low">
         <p class="hire-brand"><img class="hire-brand-logo" alt="Pare Dating"> Team Pare Dating</p>
-        <h1>Will you evaluate our project?</h1>
+        <h1>Do we have your vote for this expo?</h1>
         <p class="hire-vote-line"><span class="hire-vote-pill"><svg class="hire-vote-mark" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.75" y="2.75" width="14.5" height="14.5" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.1 10.3l2.5 2.5 5.4-6.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>Evaluate Pare Dating at the expo</span></p>
         <div class="hire-row" id="hireRow">
           <div class="hire-yes-col">
@@ -7072,6 +7072,15 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
   let hireNoTapDodge = false;
   let hireHopLock = false;
   let hireHopTimer = 0;
+  let hireNoTaps = 0;
+
+  /* Second press of No: dim the whole page and light up Yes */
+  function onHireNoPress(){
+    hireNoTaps++; window.__noTaps = hireNoTaps;
+    if(hireNoTaps !== 2) return;
+    if(hireNoCaption){ hireNoCaption.classList.remove("on"); hireNoCaption.textContent = ""; }
+    hireSpotlight("Yes is right there");
+  }
 
   function rectsOverlap(a, b, gap){
     return !(a.right + gap < b.left || a.left - gap > b.right || a.bottom + gap < b.top || a.top - gap > b.bottom);
@@ -7646,6 +7655,7 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
     e.stopPropagation();
     hireNoTapDodge = true;
     jumpHireNoRandom();
+    onHireNoPress();
   }
 
   resetHire = function(){
@@ -7663,6 +7673,7 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
     stopHireShyLoop();
     hireMode = "idle";
     hireEscapes = 0;
+    hireNoTaps = 0;
     hireCaptionI = 0;
     hireLastDist = null;
     hireLastApproach = 0;
@@ -7971,7 +7982,10 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
   hireNo.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if(!hireNoTapDodge && !hireHopLock) hopHireNo(hirePointer);
+    if(!hireNoTapDodge){
+      if(!hireHopLock) hopHireNo(hirePointer);
+      onHireNoPress();
+    }
     hireNoTapDodge = false;
   });
   hireNo.addEventListener("keydown", (e) => {
@@ -7979,6 +7993,7 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
       e.preventDefault();
       e.stopPropagation();
       if(!hireHopLock) hopHireNo(hirePointer);
+      onHireNoPress();
     }
   });
   $("#lukeHire").addEventListener("click", (e) => {
