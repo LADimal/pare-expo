@@ -2657,22 +2657,66 @@ html.ri-pre::after{content:"";position:fixed;inset:0;z-index:94;background:#1206
 }
 @keyframes hpSnap{0%{transform:rotate(-2deg) scale(1)}20%{transform:rotate(1deg) scale(1.05)}100%{transform:rotate(-2deg) scale(1)}}
 
-/* Hire ask spotlight: everything dims except Yes, with an arrow pointing at it */
-.hire-spot{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .4s;}
-.hire-spot.on{opacity:1;visibility:visible;transition:opacity .25s ease,visibility 0s;}
-.hs-ring{position:fixed;border-radius:999px;box-shadow:0 0 0 200vmax rgba(18,6,8,.8),0 0 0 3px rgba(242,201,76,.95),0 0 26px 6px rgba(242,201,76,.55);}
-.hire-spot.on .hs-ring{animation:hsRing 1.2s ease-in-out infinite;}
-@keyframes hsRing{0%,100%{box-shadow:0 0 0 200vmax rgba(18,6,8,.8),0 0 0 3px rgba(242,201,76,.95),0 0 18px 4px rgba(242,201,76,.45)}50%{box-shadow:0 0 0 200vmax rgba(18,6,8,.8),0 0 0 5px rgba(242,201,76,1),0 0 34px 10px rgba(242,201,76,.7)}}
-.hs-tag{position:fixed;padding:8px 14px;border-radius:999px;background:#f2c94c;color:#1c1214;font-size:16px;font-weight:800;white-space:nowrap;letter-spacing:-.01em;box-shadow:0 6px 18px rgba(0,0,0,.35);}
-.hire-spot.on .hs-tag{animation:hsPop .35s cubic-bezier(.2,1.5,.4,1) both;}
-@keyframes hsPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
-.hs-arrow{position:fixed;width:22px;height:40px;margin-left:-11px;transform:translateY(-100%);color:#f2c94c;}
-.hire-spot.below .hs-arrow{transform:rotate(180deg);}
-.hs-arrow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));}
-.hire-spot.on .hs-arrow svg{animation:hsPoint .6s ease-in-out infinite alternate;}
-@keyframes hsPoint{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
-#hireYes.spot{position:relative;z-index:61;}
-@media (prefers-reduced-motion:reduce){.hire-spot.on .hs-ring,.hire-spot.on .hs-arrow svg,.hire-spot.on .hs-tag{animation:none;}}
+/* Hire ask spotlight: the page settles into a soft, blurred dusk and Yes is lifted into a warm pool of light */
+@property --hs-r{syntax:"<length>";inherits:true;initial-value:900px;}
+.hire-spot{position:fixed;inset:0;z-index:60;pointer-events:none;visibility:hidden;--hs-x:50%;--hs-y:50%;--hs-r:900px;
+  transition:visibility 0s linear .7s;}
+.hire-spot.on{visibility:visible;transition:visibility 0s;}
+.hs-dim{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle var(--hs-r) at var(--hs-x) var(--hs-y),rgba(26,10,13,0) 0,rgba(26,10,13,.18) 22%,rgba(24,8,11,.62) 55%,rgba(18,6,9,.8) 100%);
+  -webkit-backdrop-filter:blur(0px) saturate(1);backdrop-filter:blur(0px) saturate(1);
+  -webkit-mask:radial-gradient(circle calc(var(--hs-r) * .55) at var(--hs-x) var(--hs-y),transparent 0,transparent 38%,#000 100%);
+          mask:radial-gradient(circle calc(var(--hs-r) * .55) at var(--hs-x) var(--hs-y),transparent 0,transparent 38%,#000 100%);
+  transition:opacity .55s cubic-bezier(.4,0,.2,1),--hs-r .9s cubic-bezier(.22,1,.36,1),backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease;}
+.hire-spot.on .hs-dim{opacity:1;-webkit-backdrop-filter:blur(3px) saturate(.75);backdrop-filter:blur(3px) saturate(.75);
+  transition:opacity .45s cubic-bezier(.2,.7,.2,1),--hs-r .9s cubic-bezier(.22,1,.36,1),backdrop-filter .5s ease,-webkit-backdrop-filter .5s ease;}
+.hire-spot.on{--hs-r:170px;}
+/* warm pool of light behind the button */
+.hs-glow{position:fixed;left:0;top:0;width:var(--hs-w);height:var(--hs-h);transform:translate(var(--hs-l),var(--hs-t)) scale(.6);
+  border-radius:50%;opacity:0;filter:blur(18px);
+  background:radial-gradient(closest-side,rgba(255,214,170,.55),rgba(214,92,104,.28) 55%,rgba(128,19,35,0));
+  transition:opacity .5s ease,transform .8s cubic-bezier(.22,1,.36,1);}
+.hire-spot.on .hs-glow{opacity:1;transform:translate(var(--hs-l),var(--hs-t)) scale(1);}
+/* two soft rings that breathe outward */
+.hs-halo{position:fixed;left:0;top:0;width:var(--hs-bw);height:var(--hs-bh);border-radius:var(--hs-br);
+  transform:translate(var(--hs-bl),var(--hs-bt));opacity:0;
+  box-shadow:0 0 0 1.5px rgba(255,236,214,.85),0 0 14px 2px rgba(255,214,180,.35);}
+.hire-spot.on .hs-halo{animation:hsHalo 2.2s cubic-bezier(.22,1,.36,1) .35s infinite;}
+.hire-spot.on .hs-halo.h2{animation-delay:1.45s;}
+@keyframes hsHalo{0%{opacity:0;transform:translate(var(--hs-bl),var(--hs-bt)) scale(1)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--hs-bl),var(--hs-bt)) scale(1.32,1.6)}}
+/* label with a caret that points at Yes */
+.hs-tag{position:fixed;left:0;top:0;transform:translate(var(--hs-tl),var(--hs-tt));opacity:0;
+  font-size:15px;font-weight:700;letter-spacing:-.005em;white-space:nowrap;}
+.hs-tag-in{display:block;padding:10px 16px;border-radius:14px;background:rgba(253,248,241,.97);color:#5e0d19;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 28px -6px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.18);
+  transform:translateY(8px) scale(.94);transform-origin:var(--hs-cx) 100%;
+  transition:transform .55s cubic-bezier(.34,1.4,.5,1),opacity .3s ease;}
+.hs-tag-in::after{content:"";position:absolute;left:var(--hs-cx);bottom:-6px;width:12px;height:12px;margin-left:-6px;
+  background:inherit;border-radius:0 0 3px 0;transform:rotate(45deg);box-shadow:3px 3px 6px -2px rgba(0,0,0,.18);}
+.hire-spot.below .hs-tag-in{transform-origin:var(--hs-cx) 0;}
+.hire-spot.below .hs-tag-in::after{bottom:auto;top:-6px;border-radius:3px 0 0 0;box-shadow:-2px -2px 5px -2px rgba(0,0,0,.12);}
+.hs-tag-in{position:relative;}
+.hire-spot.on .hs-tag{opacity:1;transition:opacity .35s ease .18s;}
+.hire-spot.on .hs-tag-in{transform:none;transition:transform .6s cubic-bezier(.34,1.4,.5,1) .18s;animation:hsBob 2.4s ease-in-out .9s infinite;}
+@keyframes hsBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hire-spot .hs-tag{transition:opacity .25s ease;}
+/* Yes itself: lifted, brighter, with a slow sheen */
+#hireYes.spot{position:relative;z-index:61;overflow:hidden;
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 14px 34px -8px rgba(128,19,35,.75),0 0 0 4px rgba(255,236,214,.16);
+  filter:saturate(1.08) brightness(1.06);
+  transition:transform .6s cubic-bezier(.34,1.45,.5,1),box-shadow .5s ease,filter .5s ease;}
+#hireYes.spot-out{position:relative;z-index:61;transition:transform .5s cubic-bezier(.4,0,.2,1),box-shadow .5s ease,filter .5s ease;}
+#hireYes.spot::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.32),rgba(255,255,255,0));
+  transform:skewX(-18deg);animation:hsSheen 2.6s cubic-bezier(.4,0,.2,1) .45s infinite;}
+@keyframes hsSheen{0%{left:-60%}45%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){
+  .hs-dim,.hire-spot.on .hs-dim{transition:opacity .3s ease;}
+  .hire-spot.on .hs-halo,.hire-spot.on .hs-tag-in,#hireYes.spot::after{animation:none;}
+  .hs-tag-in,.hire-spot.on .hs-tag-in{transition:none;transform:none;}
+  #hireYes.spot{transform:none;transition:box-shadow .3s ease;}
+}
 
 /* Gojo replay: hide the video until it is back on its first frames */
 .purple-overlay.clip-wait video{opacity:0 !important;}
@@ -7301,29 +7345,48 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
   }
 
   /* "Yes is right there": dim the page, light up Yes and point at it */
-  let hireSpotEl = null, hireSpotRaf = 0, hireSpotTimer = 0;
+  let hireSpotEl = null, hireSpotRaf = 0, hireSpotTimer = 0, hireSpotOutTimer = 0, hireSpotTag = null, hireSpotRadius = "";
   function hireSpotPlace(){
     if(!hireSpotEl) return;
     const r = hireYes.getBoundingClientRect();
-    const [ring, arrow, tag] = hireSpotEl.children;
-    ring.style.left = (r.left - 6) + "px"; ring.style.top = (r.top - 6) + "px";
-    ring.style.width = (r.width + 12) + "px"; ring.style.height = (r.height + 12) + "px";
-    const above = r.top > 130;
+    const st = hireSpotEl.style;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const vw = document.documentElement.clientWidth;
+    st.setProperty("--hs-x", cx + "px");
+    st.setProperty("--hs-y", cy + "px");
+    /* button outline for the halo rings */
+    st.setProperty("--hs-bl", r.left + "px"); st.setProperty("--hs-bt", r.top + "px");
+    st.setProperty("--hs-bw", r.width + "px"); st.setProperty("--hs-bh", r.height + "px");
+    if(!hireSpotRadius) hireSpotRadius = getComputedStyle(hireYes).borderRadius || "999px";
+    st.setProperty("--hs-br", hireSpotRadius);
+    /* glow pool, a bit wider than the button */
+    const gw = r.width * 2.1, gh = r.height * 2.8;
+    st.setProperty("--hs-w", gw + "px"); st.setProperty("--hs-h", gh + "px");
+    st.setProperty("--hs-l", (cx - gw / 2) + "px"); st.setProperty("--hs-t", (cy - gh / 2) + "px");
+    /* label: above when there is room, kept on screen, caret on the button */
+    const tag = hireSpotTag;
+    const tw = tag.offsetWidth, th = tag.offsetHeight;
+    const above = r.top > th + 40;
     hireSpotEl.classList.toggle("below", !above);
-    const cx = r.left + r.width / 2;
-    arrow.style.left = cx + "px";
-    arrow.style.top = (above ? r.top - 12 : r.bottom + 12) + "px";
-    /* the label stays on screen, the arrow stays on the button */
-    const tw = tag.offsetWidth, vw = document.documentElement.clientWidth;
-    tag.style.left = Math.max(12, Math.min(vw - tw - 12, cx - tw / 2)) + "px";
-    tag.style.top = (above ? r.top - 12 - 44 - tag.offsetHeight : r.bottom + 12 + 44) + "px";
+    const tl = Math.max(12, Math.min(vw - tw - 12, cx - tw / 2));
+    st.setProperty("--hs-tl", tl + "px");
+    st.setProperty("--hs-tt", (above ? r.top - th - 18 : r.bottom + 18) + "px");
+    st.setProperty("--hs-cx", Math.max(18, Math.min(tw - 18, cx - tl)) + "px");
   }
   function hireSpotLoop(){ hireSpotPlace(); hireSpotRaf = requestAnimationFrame(hireSpotLoop); }
   function hireSpotOff(){
     if(hireSpotTimer){ clearTimeout(hireSpotTimer); hireSpotTimer = 0; }
-    if(hireSpotRaf){ cancelAnimationFrame(hireSpotRaf); hireSpotRaf = 0; }
+    if(!hireSpotEl || !hireSpotEl.classList.contains("on")){ hireYes.classList.remove("spot"); return; }
+    hireSpotEl.classList.remove("on");
     hireYes.classList.remove("spot");
-    if(hireSpotEl) hireSpotEl.classList.remove("on");
+    hireYes.classList.add("spot-out");
+    /* keep tracking while it fades so nothing jumps */
+    if(hireSpotOutTimer) clearTimeout(hireSpotOutTimer);
+    hireSpotOutTimer = setTimeout(() => {
+      hireSpotOutTimer = 0;
+      hireYes.classList.remove("spot-out");
+      if(hireSpotRaf){ cancelAnimationFrame(hireSpotRaf); hireSpotRaf = 0; }
+    }, 700);
   }
   function hireSpotlight(text){
     if(!hireYes || !hireYes.offsetParent) return false;
@@ -7331,16 +7394,21 @@ html.cz-lock,html.cz-lock body{overflow:hidden;}
       hireSpotEl = document.createElement("div");
       hireSpotEl.className = "hire-spot";
       hireSpotEl.setAttribute("aria-hidden", "true");
-      hireSpotEl.innerHTML = '<span class="hs-ring"></span><span class="hs-arrow"><svg viewBox="0 0 24 40"><path d="M12 2v32M3 25l9 10 9-10" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="hs-tag"></span>';
+      hireSpotEl.innerHTML = '<span class="hs-dim"></span><span class="hs-glow"></span><span class="hs-halo"></span><span class="hs-halo h2"></span><span class="hs-tag"><span class="hs-tag-in"></span></span>';
       document.body.appendChild(hireSpotEl);
+      hireSpotTag = hireSpotEl.querySelector(".hs-tag");
     }
-    hireSpotEl.lastChild.textContent = text;
+    if(hireSpotOutTimer){ clearTimeout(hireSpotOutTimer); hireSpotOutTimer = 0; }
+    hireSpotTag.firstChild.textContent = text;
+    hireYes.classList.remove("spot-out");
     hireSpotPlace();
+    /* commit the start state so the first frame animates in instead of popping */
+    void hireSpotEl.offsetWidth;
     hireSpotEl.classList.add("on");
     hireYes.classList.add("spot");
     if(!hireSpotRaf) hireSpotLoop();
     if(hireSpotTimer) clearTimeout(hireSpotTimer);
-    hireSpotTimer = setTimeout(hireSpotOff, 2600);
+    hireSpotTimer = setTimeout(hireSpotOff, 3200);
     return true;
   }
 
