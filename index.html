@@ -7983,7 +7983,9 @@ body{overflow-x:clip !important;overflow-y:visible !important;}
     hcMus.addEventListener("ended", () => { hcLoud = false; if(hireDoneOn) hcLabel(); });
     hcMus.addEventListener("pause", () => { if(hireDoneOn && !hcAway) hcLabel(); });
     hcMus.addEventListener("playing", () => {
-      if(!hireDoneOn) return;
+      /* The song belongs to the thank-you page only: a late start anywhere else is stopped */
+      const hv = document.getElementById("view-hire");
+      if(!hireDoneOn || !hv || !hv.classList.contains("on")){ try { hcMus.pause(); } catch(e){} hcLoud = false; return; }
       hcLabel();
       /* Music caught up after buffering: bring the picture back in step */
       if(hcLoud && !hcClipDone && hcVid && (hcHeld || hcVid.paused) && !hcAway) hcStartVid(hcMus.currentTime);
@@ -8515,6 +8517,8 @@ window.PARE_LIVE = window.PARE_LIVE || {
     $$(".view").forEach(function(v){ v.classList.toggle("on", v.id === "view-" + id); });
     var hb = $("#homeBtn"); if(hb) hb.classList.toggle("hidden", id === "home");
     window.scrollTo(0, 0);
+    /* Leaving the thank-you page by any route (footer links too) stops its song */
+    if(id !== "hire" && window.PareExpo && window.PareExpo.resetHire) window.PareExpo.resetHire();
     if(id === "chat") startChat();
     if(id === "vote") startVote();
   }
